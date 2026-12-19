@@ -363,8 +363,6 @@ Formato de respuesta JSON estandarizado (`{ success: true, ... }` o `{ error: '.
 | GET | `/` y rutas SPA (`/login`, `/home`, ...) | Sirve `public/index.html` (o JSON informativo si no hay build). Excluye `/api`, `/sanctum`, `/up`, `/storage` y rutas con extensión de fichero. |
 | GET | `/up` | Health check de Laravel. |
 | GET | `/storage/{path}` | Sirve imágenes desde `storage/app/private/images`. |
-| GET | `/script?token=...` | Migración puntual de imágenes privadas y normalización de rutas en BD (protegida por `MIGRATION_TOKEN`). |
-| GET | `/limpiar-todo` | Ruta de mantenimiento heredada (pensada para retirarse). |
 
 ---
 
@@ -423,27 +421,6 @@ Genera en `deploy/` (ignorada por git):
 6. Configurar el cron del scheduler si existe (`php artisan schedule:run`).
 7. Apuntar el **document root del dominio a `public/`**. No crear `.htaccess` en la raíz del proyecto (Apache lo lee en directorios padre y puede devolver 500 con `AllowOverride None`).
 8. Mantener vivo el subdominio antiguo de la API hasta completar la transición de la PWA.
-
-### Migración puntual de archivos privados (`/script`)
-
-Si la instalación antigua guardaba imágenes en `public/storage` o en `storage/app/public`, hay una ruta puntual para moverlas a `storage/app/private/images` y normalizar las rutas guardadas en la base de datos.
-
-1. Añade un token temporal al `.env` del servidor (nunca lo subas al repositorio):
-   ```dotenv
-   MIGRATION_TOKEN=un-token-largo-y-aleatorio
-   ```
-2. Primero simula sin cambios:
-   ```text
-   https://<tu-dominio>/script?token=un-token-largo-y-aleatorio&dry_run=1
-   ```
-3. Ejecuta la migración abriendo la misma URL sin `dry_run` (también devuelve JSON si se pide con `Accept: application/json`):
-   ```text
-   https://<tu-dominio>/script?token=un-token-largo-y-aleatorio
-   ```
-4. Revisa el informe: archivos movidos, conflictos conservados en `storage/app/private/migration-conflicts` (nunca se sobrescriben), filas de `users.foto` y `recipes.imagen` normalizadas y referencias sin archivo. El resumen queda en `storage/logs/migracion-archivos.log`.
-5. Tras una ejecución correcta se crea `storage/app/private/migracion-archivos.lock`; la ruta no volverá a ejecutarse salvo con `force=1`. **Elimina `MIGRATION_TOKEN` del `.env`** cuando termines.
-
-Notas: la ruta devuelve 404 si no hay token configurado y 403 si el token no coincide. Es idempotente y no toca `storage/app/private/data`. Si `public/storage` era un enlace simbólico, se procesa su destino una sola vez y se elimina el enlace.
 
 ### Actualizaciones posteriores
 

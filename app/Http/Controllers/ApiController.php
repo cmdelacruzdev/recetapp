@@ -695,7 +695,9 @@ class ApiController extends Controller
             $checkedItems = $currentItems->where('checked', true);
 
             $newIngredients = $recipe->ingredients->map(function ($ing) {
-                return $ing->name . ' (' . $ing->pivot->quantity . ')';
+                $quantity = trim((string) $ing->pivot->quantity);
+
+                return $quantity !== '' ? $ing->name . ' (' . $quantity . ')' : $ing->name;
             })->toArray();
 
             $merged = $this->mergeShoppingItems($uncheckedItems->pluck('text')->toArray(), $newIngredients);

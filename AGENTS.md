@@ -27,15 +27,6 @@
 - `./scripts/dev.sh` — Laravel en 8000 + `ng serve` en 4200 con proxy `/api` y `/storage`.
 - `./scripts/package.sh <entorno> [--skip-build]` — compila por defecto y genera `deploy/<entorno>/`, `deploy/recetapp-<entorno>.zip` (completo) y `deploy/recetapp-<entorno>-public.zip` (solo `public/`). Incluye `vendor/` copiado del proyecto y `database/tips.json`; excluye `.env`, `.spa-manifest`, `frontend/`, `tests/`, `docs/`, `scripts/`, `node_modules/`, `.git/`, `database/factories/`, `resources/css|js` y datos locales de `storage/`.
 
-## Migración de archivos privados (`/script`)
-
-- `GET /script?token=...` ejecuta `LegacyMediaMigrationService` a través de `MigrationController`.
-- Protegido por `MIGRATION_TOKEN` (`config/migration.php`): vacío → 404; token incorrecto → 403. Usar siempre `hash_equals`.
-- Mueve archivos de `public/storage` (directorio real o symlink) y `storage/app/public` a `storage/app/private/images`, verifica copias, no sobrescribe conflictos (los conserva en `storage/app/private/migration-conflicts`) y elimina symlinks/duplicados seguros.
-- Normaliza `users.foto` y `recipes.imagen` con `/storage/...` en formato relativo; no toca URLs externas.
-- Parámetros: `dry_run=1` simula sin cambios; `force=1` ignora el lock. Tras una ejecución correcta crea `storage/app/private/migracion-archivos.lock` y escribe resumen en `storage/logs/migracion-archivos.log`.
-- Retirar `MIGRATION_TOKEN` del `.env` del servidor cuando termine la migración. No ejecutar el script en tests contra `storage/` ni BD reales (usar directorios temporales y SQLite en memoria).
-
 ## Rutas y entorno
 
 - `/api/*` → `routes/api.php`.

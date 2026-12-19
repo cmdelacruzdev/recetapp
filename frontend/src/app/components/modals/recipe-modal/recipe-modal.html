@@ -14,9 +14,11 @@
                 <h6 class="fw-bold">Ingredientes:</h6>
                 <ul class="list-group list-group-flush mb-3">
                     @for (ing of editingRecipe.ingredientes; track $index) {
-                    <li class="list-group-item d-flex justify-content-between p-1">
+                    <li class="list-group-item d-flex justify-content-between p-1 gap-2">
                         <span class="text-capitalize">{{ ing.nombre }}</span>
-                        <strong>{{ ing.quantity }}</strong>
+                        @if (ing.quantity) {
+                        <strong class="text-nowrap">{{ ing.quantity }}</strong>
+                        }
                     </li>
                     }
                 </ul>

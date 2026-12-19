@@ -75,6 +75,13 @@ class ExampleTest extends TestCase
         }
     }
 
+    public function test_rutas_de_script_temporales_no_existen(): void
+    {
+        foreach (['/script', '/script?token=x', '/script/recetas', '/script/recetas/rollback', '/limpiar-todo'] as $url) {
+            $this->get($url)->assertStatus(404);
+        }
+    }
+
     public function test_health_check_responde_200(): void
     {
         $this->get('/up')->assertStatus(200);

@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\MigrationController;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -68,28 +66,9 @@ Route::get('/storage/{path}', function (string $path) {
 
 Route::get('/', $serveFrontend);
 
-// Migración puntual de archivos privados y normalización de rutas.
-// Protegida con MIGRATION_TOKEN y bloqueo tras la primera ejecución correcta.
-Route::get('/script', MigrationController::class);
-
-// Ruta temporal de mantenimiento para producción
-Route::get('/limpiar-todo', function () {
-    try {
-        // 1. Limpiamos todas las cachés
-        Artisan::call('optimize:clear');
-        Artisan::call('config:clear');
-        Artisan::call('cache:clear');
-        Artisan::call('route:clear');
-
-        return "<p>Caché borrada y rutas limpiadas.</p>";
-    } catch (\Exception $e) {
-        return "Hubo un error: " . $e->getMessage();
-    }
-});
-
 // Cualquier ruta GET del SPA (path location de Angular). Se excluyen:
-//  - rutas de Laravel: /api, /sanctum, /up y /storage;
+//  - rutas de Laravel: /api, /sanctum, /up, /storage, script y limpiar-todo;
 //  - rutas con extensión de fichero (p. ej. /composer.json, /vendor/...,
 //    /storage/logs/laravel.log o un asset que falte): 404, nunca index.html.
 Route::get('/{any}', $serveFrontend)
-    ->where('any', '^(?!api(?:/|$)|sanctum(?:/|$)|up$|storage(?:/|$))(?!.*\.[A-Za-z0-9]+$).*$');
+    ->where('any', '^(?!api(?:/|$)|sanctum(?:/|$)|up$|storage(?:/|$)|script(?:/|$)|limpiar-todo$)(?!.*\.[A-Za-z0-9]+$).*$');
