@@ -1,0 +1,32 @@
+@use '../../../../styles/variables' as *;
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: $font-size-xs;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $primary-dark;
+  margin-bottom: 0.4rem;
+}
+
+.hero-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.35rem;
+}
+
+.hero-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: $primary;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba($primary, 0.15);
+  flex-shrink: 0;
+}

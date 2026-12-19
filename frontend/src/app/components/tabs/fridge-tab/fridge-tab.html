@@ -1,0 +1,74 @@
+<div class="page-header">
+    <div>
+        <h5 class="page-title">¿Qué cocino hoy? 🍳</h5>
+        <p class="text-muted small mb-0">Busca y selecciona los ingredientes que tienes para ver opciones.</p>
+    </div>
+</div>
+
+<div class="toolbar-card position-relative">
+    <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" id="fridgeSearch" name="fridgeSearch" autocomplete="off"
+            placeholder="Ej: Tomate..." aria-label="Buscar ingrediente de la nevera" [(ngModel)]="searchText"
+            (ngModelChange)="onSearch()">
+    </div>
+
+    @if (filtered.length > 0) {
+    <div class="list-group position-absolute w-100 shadow-sm mt-1 suggestion-dropdown fridge-suggestions">
+        @for (ing of filtered; track ing.id) {
+        <button class="list-group-item list-group-item-action text-start" type="button" (click)="onAdd(ing.id)">
+            <span class="text-capitalize">{{ ing.name }}</span>
+        </button>
+        }
+    </div>
+    }
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @for (id of fridgeSelected; track id) {
+    <span class="badge bg-success fridge-tag">
+        <span class="text-capitalize">{{ getIngredientName(id) }}</span>
+        <button class="chip-remove" type="button" (click)="onRemove(id)"
+            [attr.aria-label]="'Quitar ' + getIngredientName(id)">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </span>
+    }
+</div>
+
+<h6 class="fw-bold mb-3">Recetas compatibles</h6>
+<div class="row g-3">
+    @if (fridgeSelected.length > 0) {
+    @if (matchedRecipes.length === 0) {
+    <div class="col-12">
+        <div class="surface-card empty-state">
+            <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+            <h6>No hay recetas compatibles</h6>
+            <p>Prueba a añadir o quitar ingredientes de la nevera.</p>
+        </div>
+    </div>
+    } @else {
+    @for (r of matchedRecipes; track r.id) {
+    <div class="col-12 col-md-6">
+        <button class="card fridge-recipe-card h-100 w-100 text-start" type="button" (click)="viewRecipe.emit(r.id)">
+            @if (r.imagen) {
+            <img [src]="r.imagen | imgSrc" class="card-img-top fridge-recipe-img" loading="lazy" [alt]="r.nombre">
+            }
+            <span class="card-body d-block">
+                <span class="d-block fw-bold mb-1">{{ r.nombre }}</span>
+                <span class="d-block small text-muted">{{ r.pasos.substring(0, 90) }}...</span>
+            </span>
+        </button>
+    </div>
+    }
+    }
+    } @else {
+    <div class="col-12">
+        <div class="surface-card empty-state">
+            <div class="empty-state-icon"><i class="bi bi-basket"></i></div>
+            <h6>Empieza añadiendo ingredientes</h6>
+            <p>Busca al menos un ingrediente arriba para ver recetas compatibles.</p>
+        </div>
+    </div>
+    }
+</div>

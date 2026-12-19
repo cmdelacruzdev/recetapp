@@ -1,0 +1,45 @@
+@use '../../../../styles/variables' as *;
+
+.recipe-card {
+  border-radius: $radius-lg;
+  overflow: hidden;
+  transition: transform $transition-fast, box-shadow $transition-fast, border-color $transition-fast;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+    border-color: rgba($primary, 0.22);
+  }
+}
+
+.recipe-img-wrap {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  background: $surface-muted;
+}
+
+.recipe-img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+  transition: transform 300ms ease;
+
+  .recipe-card:hover & {
+    transform: scale(1.025);
+  }
+}
+
+.recipe-tag {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: $radius-pill;
+  background: rgba(15, 23, 42, 0.72);
+  color: $white;
+  font-size: 0.68rem;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}

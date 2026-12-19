@@ -1,0 +1,31 @@
+@use '../../../../styles/variables' as *;
+
+:host { display: block; }
+
+.ingredient-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $surface-muted;
+  color: $gray-500;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.small-tag {
+  font-size: 0.62rem;
+  padding: 0.25em 0.55em;
+}
+
+.btn-icon-sm {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

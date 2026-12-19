@@ -1,0 +1,39 @@
+@use '../../../styles/variables' as *;
+
+.toast-container {
+  position: fixed;
+  top: calc(#{$navbar-top-height} + var(--app-safe-top, 0px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: calc(100% - 1.5rem);
+  max-width: 420px;
+  pointer-events: none;
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: $radius-md;
+  color: $white;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  box-shadow: $shadow-lg;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: toastIn 0.25s ease;
+}
+
+.toast-success { background: $success; }
+.toast-error { background: $danger; }
+.toast-warning { background: $warning; color: #3d2a00; }
+.toast-info { background: $info; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,125 @@
+<div class="page-header">
+    <button class="btn btn-outline-primary btn-icon" type="button" (click)="prevMonth.emit()" [disabled]="!canGoPrev"
+        aria-label="Mes anterior">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+    <h5 class="page-title text-capitalize text-center mb-0">{{ currentMonthName }}</h5>
+    <button class="btn btn-outline-primary btn-icon" type="button" (click)="nextMonth.emit()" [disabled]="!canGoNext"
+        aria-label="Mes siguiente">
+        <i class="bi bi-chevron-right"></i>
+    </button>
+</div>
+
+@if (!isCurrentMonth) {
+<div class="text-center mb-2">
+    <button class="btn btn-sm btn-link" type="button" (click)="goToCurrentMonth.emit()">Volver al mes actual</button>
+</div>
+}
+
+@if (planningCleanupInfo) {
+<div class="alert alert-info small py-2 px-3 mb-3 d-flex align-items-center gap-2">
+    <i class="bi bi-info-circle"></i>
+    <span>{{ planningCleanupInfo }}</span>
+</div>
+} @else {
+<div class="alert alert-light border small py-2 px-3 mb-3 d-flex align-items-center gap-2 text-muted">
+    <i class="bi bi-info-circle"></i>
+    <span>Los plannings de más de 1 mes se eliminan automáticamente.</span>
+</div>
+}
+
+<div class="calendar-legend mb-3">
+    <span class="legend-item"><span class="dot dot-desayuno"></span>Desayuno</span>
+    <span class="legend-item"><span class="dot dot-comida"></span>Comida</span>
+    <span class="legend-item"><span class="dot dot-cena"></span>Cena</span>
+</div>
+
+<div class="calendar-grid mb-3">
+    @for (wd of weekDays; track wd) {
+    <div class="calendar-header">{{ wd }}</div>
+    }
+    @for (p of calendarPadding; track $index) {
+    <div class="calendar-cell empty"></div>
+    }
+    @for (day of calendarDays; track day.dateString) {
+    <button type="button" class="calendar-cell" [class.today]="day.isToday"
+        [class.selected]="selectedCalendarDay?.dateString === day.dateString"
+        [attr.aria-label]="day.dateString" [attr.aria-pressed]="selectedCalendarDay?.dateString === day.dateString"
+        (click)="selectDay.emit(day)">
+        <span class="day-num">{{ day.dayNum }}</span>
+        @if (hasPlanning(day.dateString)) {
+        <span class="day-dots" aria-hidden="true">
+            @if (planning[day.dateString]?.desayuno) {
+            <span class="dot dot-desayuno"></span>
+            }
+            @if (planning[day.dateString]?.comida) {
+            <span class="dot dot-comida"></span>
+            }
+            @if (planning[day.dateString]?.cena) {
+            <span class="dot dot-cena"></span>
+            }
+        </span>
+        }
+    </button>
+    }
+</div>
+
+@if (selectedCalendarDay) {
+<div class="surface-card calendar-detail">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="fw-bold mb-0 text-capitalize">
+            {{ selectedCalendarDay.dayName }} {{ selectedCalendarDay.dayNum }}
+        </h6>
+        @if (selectedCalendarDay.isToday) { <span class="badge bg-primary">Hoy</span> }
+    </div>
+    @if (isPastDay(selectedCalendarDay.dateString)) {
+    <p class="text-muted small mb-0"><i class="bi bi-lock me-1"></i>No se puede editar el planning de días anteriores.</p>
+    @for (meal of meals; track meal) {
+    @if (planning[selectedCalendarDay.dateString]?.[meal]) {
+    <div class="d-flex align-items-center mt-2">
+        <span class="badge bg-secondary text-capitalize me-2 meal-badge">{{ meal }}</span>
+        <span class="small">{{ getRecipeName(planning[selectedCalendarDay.dateString][meal]) }}</span>
+    </div>
+    }
+    }
+    } @else {
+    @for (meal of meals; track meal) {
+    @let key = selectedCalendarDay.dateString + '_' + meal;
+    <div class="mb-3">
+        <label [for]="'mealSearch_' + key" class="text-capitalize fw-semibold small text-secondary d-block mb-1">{{ meal }}</label>
+        <div class="position-relative">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-search small"></i></span>
+                <input type="text" [id]="'mealSearch_' + key" [name]="'mealSearch_' + key"
+                    class="form-control" placeholder="Buscar receta..." autocomplete="off"
+                    [ngModel]="mealSearchText[key] || getRecipeName(planning[selectedCalendarDay.dateString]?.[meal])"
+                    (ngModelChange)="searchMeal.emit({ day: selectedCalendarDay.dateString, meal: meal, text: $event })">
+                @if (planning[selectedCalendarDay.dateString]?.[meal]) {
+                <button class="btn btn-outline-danger btn-sm" type="button"
+                    (click)="clearMeal.emit({ day: selectedCalendarDay.dateString, meal: meal })"
+                    title="Quitar" aria-label="Quitar receta">
+                    <i class="bi bi-x"></i>
+                </button>
+                <button class="btn btn-outline-success btn-sm" type="button"
+                    (click)="addToShopping.emit(planning[selectedCalendarDay.dateString][meal])"
+                    title="Añadir ingredientes a la compra" aria-label="Añadir ingredientes a la compra">
+                    <i class="bi bi-cart-plus"></i>
+                </button>
+                }
+            </div>
+            @if (getMealResults(key).length > 0) {
+            <div class="list-group position-absolute w-100 shadow-sm mt-1 suggestion-dropdown">
+                @for (recipe of getMealResults(key); track recipe.id) {
+                <button class="list-group-item list-group-item-action py-2 px-2 small text-start" type="button"
+                    (click)="selectMeal.emit({ day: selectedCalendarDay.dateString, meal: meal, recipe: recipe })">
+                    {{ recipe.nombre }}
+                </button>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    }
+    }
+</div>
+}

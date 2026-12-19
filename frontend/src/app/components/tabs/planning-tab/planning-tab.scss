@@ -1,0 +1,111 @@
+@use '../../../../styles/variables' as *;
+
+.calendar-legend {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: $font-size-xs;
+  font-weight: 600;
+  color: $gray-700;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot-desayuno { background: $dot-desayuno; }
+.dot-comida { background: $dot-comida; }
+.dot-cena { background: $dot-cena; }
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  background: transparent;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+.calendar-header {
+  text-align: center;
+  font-size: $font-size-xs;
+  font-weight: 700;
+  color: $text-muted;
+  padding: 0.35rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.calendar-cell {
+  aspect-ratio: 1;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  min-height: 44px;
+  color: $text-strong;
+  transition: background $transition-fast, border-color $transition-fast, box-shadow $transition-fast;
+
+  &.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+
+  &.today {
+    background: $primary-soft;
+    border-color: rgba($primary, 0.25);
+  }
+
+  &.selected {
+    background: $primary;
+    border-color: $primary;
+    color: $white;
+    box-shadow: 0 6px 14px rgba($primary, 0.28);
+  }
+
+  &:not(.empty):not(.selected):hover {
+    background: $surface-muted;
+    border-color: rgba($primary, 0.25);
+  }
+
+  &:not(.empty):active {
+    transform: scale(0.97);
+  }
+}
+
+.day-num {
+  font-size: $font-size-sm;
+  font-weight: 700;
+}
+
+.day-dots {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.calendar-detail {
+  margin-top: 0.5rem;
+}
+
+.meal-badge {
+  width: 78px;
+  font-size: 0.68rem;
+}

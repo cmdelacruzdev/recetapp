@@ -1,0 +1,67 @@
+<main class="auth-page">
+    <form (ngSubmit)="handleActivate()" class="auth-card" novalidate>
+        <img src="recetapp_logo_transparente.png" alt="RecetAPP" class="auth-logo" />
+        <h1 class="auth-title">Activa tu cuenta</h1>
+        <p class="auth-subtitle">Completa tus datos para unirte a la casa que te ha invitado.</p>
+
+        @if (errorMessage) {
+        <div class="alert alert-danger py-2">{{ errorMessage }}</div>
+        }
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Usuario (tu correo)</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" id="email" placeholder="Correo"
+                    [ngModel]="email" name="email" readonly disabled autocomplete="username">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Tu nombre</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" id="nombre" placeholder="Tu nombre"
+                    [(ngModel)]="nombre" name="nombre" autocomplete="name" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="tempPassword" class="form-label">Contraseña temporal (del correo)</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                <input type="password" class="form-control" id="tempPassword" placeholder="Contraseña temporal"
+                    [(ngModel)]="tempPassword" name="tempPassword" autocomplete="off" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="newPassword" class="form-label">Nueva contraseña</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input [type]="showPasswords ? 'text' : 'password'" class="form-control" id="newPassword"
+                    placeholder="Mínimo 6 caracteres" [(ngModel)]="newPassword" name="newPassword"
+                    autocomplete="new-password" minlength="6" required>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label for="confirmPassword" class="form-label">Repite la nueva contraseña</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input [type]="showPasswords ? 'text' : 'password'" class="form-control" id="confirmPassword"
+                    placeholder="Repite la nueva contraseña" [(ngModel)]="confirmPassword" name="confirmPassword"
+                    autocomplete="new-password" required>
+                <button type="button" class="btn btn-outline-secondary" (click)="showPasswords = !showPasswords"
+                    [attr.aria-label]="showPasswords ? 'Ocultar contraseñas' : 'Mostrar contraseñas'">
+                    <i class="bi" [class.bi-eye]="!showPasswords" [class.bi-eye-slash]="showPasswords"></i>
+                </button>
+            </div>
+        </div>
+
+        <button class="w-100 btn btn-lg btn-primary mb-3" type="submit"
+            [disabled]="!token || !email || loading">
+            @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Activar cuenta
+        </button>
+        <a routerLink="/login" class="w-100 btn btn-outline-secondary btn-sm">Volver al login</a>
+    </form>
+</main>

@@ -1,0 +1,40 @@
+<main class="auth-page">
+    <form (ngSubmit)="handleLogin()" class="auth-card">
+        <img src="recetapp_logo_transparente.png" alt="RecetAPP" class="auth-logo" />
+        <h1 class="auth-title">RecetAPP</h1>
+        <p class="auth-subtitle">Entra para gestionar tus recetas, planning y compra.</p>
+
+        <div class="mb-3">
+            <label for="username" class="form-label">Usuario</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" id="username" placeholder="Tu correo electrónico"
+                    [(ngModel)]="username" name="username" autocomplete="username" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="password"
+                    placeholder="Contraseña" [(ngModel)]="password" name="password" autocomplete="current-password" required>
+                <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                    <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+                </button>
+            </div>
+        </div>
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="rememberMe" [(ngModel)]="rememberMe" name="rememberMe">
+            <label class="form-check-label small" for="rememberMe">Recordarme</label>
+        </div>
+        <button class="w-100 btn btn-lg btn-primary mb-3" type="submit" [disabled]="loading">
+            @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Entrar
+        </button>
+        <a routerLink="/forgot-password" class="w-100 btn btn-link btn-sm mb-2">¿Olvidaste tu contraseña?</a>
+        <a routerLink="/register" class="w-100 btn btn-outline-secondary btn-sm">No tengo cuenta</a>
+    </form>
+</main>

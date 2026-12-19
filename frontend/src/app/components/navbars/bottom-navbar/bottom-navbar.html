@@ -1,0 +1,12 @@
+<nav class="navbar app-bottomnav" aria-label="Navegación principal">
+    <div class="container app-bottomnav-inner">
+        @for (tab of tabs; track tab.key) {
+        <button class="btn nav-btn" [ngClass]="{'active': activeTab === tab.key}"
+            type="button" (click)="onTab(tab.key)" [title]="tab.label"
+            [attr.aria-label]="tab.label" [attr.aria-current]="activeTab === tab.key ? 'page' : null">
+            <span class="nav-icon-wrap"><i class="bi {{ tab.icon }}"></i></span>
+            <span class="nav-label">{{ tab.label }}</span>
+        </button>
+        }
+    </div>
+</nav>

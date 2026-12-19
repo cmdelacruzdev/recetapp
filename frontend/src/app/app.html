@@ -1,0 +1,46 @@
+<router-outlet />
+<app-toast />
+<app-confirm-dialog />
+
+@if (updateService.updateAvailable()) {
+<div class="pwa-banner pwa-banner--top fade-in" role="status" aria-live="polite">
+  <span><i class="bi bi-arrow-repeat me-2"></i>Hay una nueva versión lista.</span>
+  <button class="btn btn-primary btn-sm" type="button" (click)="updateService.applyUpdate()">
+    Actualizar
+  </button>
+</div>
+}
+
+@if (!isOnline()) {
+<div class="pwa-banner pwa-banner--bottom fade-in" role="status" aria-live="polite">
+  <span><i class="bi bi-wifi-off me-2"></i>Sin conexión. Algunos cambios se guardarán cuando vuelvas.</span>
+</div>
+}
+
+@if (pwaInstallService.showIOSModal()) {
+<div class="modal-overlay d-flex align-items-end justify-content-center p-3 fade-in ios-install-overlay"
+  (click)="pwaInstallService.closeModal()">
+  <div class="bg-white w-100 rounded-4 p-4 text-center shadow-lg ios-install-sheet"
+    (click)="$event.stopPropagation()">
+    <div class="mb-3 text-primary">
+      <i class="bi bi-apple display-5"></i>
+    </div>
+    <h4 class="fw-bold mb-3">Instalar en iOS</h4>
+    <div class="text-muted small mb-4 text-start">
+      <p>Para instalar la app en tu dispositivo Apple, sigue estos 2 pasos:</p>
+      <p class="mb-2">
+        <strong>1.</strong> Toca el botón <strong>Compartir</strong>
+        <i class="bi bi-box-arrow-up border rounded px-1 bg-light"></i>
+        en la barra del navegador.
+      </p>
+      <p>
+        <strong>2.</strong> Desliza hacia abajo el menú y selecciona
+        <strong>"Añadir a la pantalla de inicio"</strong>
+        <i class="bi bi-plus-square border rounded px-1 bg-light"></i>.
+      </p>
+    </div>
+    <button class="btn btn-primary w-100 rounded-pill py-2 fw-bold"
+      (click)="pwaInstallService.closeModal()">Cerrar</button>
+  </div>
+</div>
+}

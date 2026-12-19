@@ -1,0 +1,50 @@
+@use '../../../../styles/variables' as *;
+
+.fridge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  font-size: $font-size-sm;
+  box-shadow: $shadow-sm;
+}
+
+.chip-remove {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.68rem;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+}
+
+.fridge-suggestions {
+  left: 0;
+  right: 0;
+}
+
+.fridge-recipe-card {
+  overflow: hidden;
+  border-radius: $radius-lg;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+}
+
+.fridge-recipe-img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}

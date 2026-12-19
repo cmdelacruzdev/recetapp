@@ -1,0 +1,17 @@
+@use '../../../../styles/variables' as *;
+
+:host { display: block; }
+
+.shopping-progress {
+  .progress {
+    height: 8px;
+    border-radius: $radius-pill;
+    background: $gray-200;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    border-radius: $radius-pill;
+    transition: width 240ms ease;
+  }
+}

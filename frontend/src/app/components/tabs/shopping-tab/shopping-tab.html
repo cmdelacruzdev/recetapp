@@ -1,0 +1,66 @@
+<div class="page-header">
+    <h5 class="page-title">Lista de la compra</h5>
+    @if (items.length > 0) {
+    <span class="badge bg-primary">{{ doneCount }}/{{ items.length }}</span>
+    }
+</div>
+
+@if (items.length >= 200) {
+<div class="alert alert-warning small py-2 px-3 mb-3 d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-triangle"></i>
+    <span>{{ items.length }}/250 productos. {{ 250 - items.length > 0 ? 'Quedan ' + (250 - items.length) + '.' : 'Límite alcanzado.' }}</span>
+</div>
+} @else if (items.length > 0) {
+<div class="shopping-progress mb-3">
+    <div class="d-flex justify-content-between small text-muted mb-1">
+        <span>Progreso de la compra</span>
+        <span>{{ progress }}%</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progreso de la compra"
+        aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress">
+        <div class="progress-bar bg-success" [style.width.%]="progress"></div>
+    </div>
+</div>
+}
+
+<div class="toolbar-card">
+    <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-cart-plus"></i></span>
+        <input type="text" id="manualItem" name="manualItem" [(ngModel)]="manualItem" class="form-control"
+            placeholder="Añadir producto manual..." autocomplete="off" aria-label="Añadir producto manual"
+            (keyup.enter)="onAdd()" [disabled]="items.length >= 250">
+        <button class="btn btn-primary" type="button" (click)="onAdd()" [disabled]="items.length >= 250 || !manualItem.trim()"
+            aria-label="Añadir producto">
+            <i class="bi bi-plus-lg"></i>
+        </button>
+    </div>
+</div>
+
+@if (items.length === 0) {
+<div class="surface-card empty-state">
+    <div class="empty-state-icon"><i class="bi bi-cart3"></i></div>
+    <h6>Tu lista está vacía</h6>
+    <p>Añade productos manualmente o desde una receta.</p>
+</div>
+} @else {
+<ul class="list-group shadow-sm">
+    @for (item of items; track item.id; let i = $index) {
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <label class="form-check d-flex align-items-center gap-2 mb-0 flex-grow-1" [for]="'shoppingCheck_' + i">
+            <input class="form-check-input mt-0" type="checkbox" [id]="'shoppingCheck_' + i" name="shoppingCheck"
+                [checked]="item.checked" (change)="toggle.emit(i)">
+            <span class="form-check-label" [ngClass]="{'text-decoration-line-through text-muted': item.checked}">
+                {{ item.text }}
+            </span>
+        </label>
+        <button class="btn btn-link text-danger btn-sm" type="button" (click)="remove.emit(i)"
+            [attr.aria-label]="'Eliminar ' + item.text">
+            <i class="bi bi-trash"></i>
+        </button>
+    </li>
+    }
+</ul>
+<button class="btn btn-outline-danger btn-sm w-100 mt-3" type="button" (click)="clear.emit()">
+    <i class="bi bi-trash3 me-1"></i>Limpiar lista completa
+</button>
+}

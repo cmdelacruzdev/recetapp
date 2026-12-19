@@ -1,0 +1,82 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # 1. Conservar cabeceras de autorización (Bearer Tokens / Sanctum)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # 2. Conservar cabecera X-XSRF-Token
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # 3. Bloquear dotfiles directamente (defensa en profundidad), permitiendo
+    #    .well-known (renovación de certificados SSL)
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F]
+
+    # 4. Eliminar barra final (Trailing Slash) si no es un directorio
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # 5. Front Controller de Laravel (API, /up, /storage y fallback SPA).
+    #    Los ficheros estáticos del build de Angular se sirven directamente.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Seguridad: bloquear ficheros sensibles que nunca deben servirse
+# ---------------------------------------------------------------------------
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "(^composer\.(json|lock)$|^package(-lock)?\.json$|^artisan$|^phpunit\.xml$|\.(sql|log|bak|old|swp|md)$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "^\.">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+    <FilesMatch "(^composer\.(json|lock)$|^package(-lock)?\.json$|^artisan$|^phpunit\.xml$|\.(sql|log|bak|old|swp|md)$)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# Sin listado de directorios
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Cabeceras de seguridad y caché
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # Activar HSTS solo cuando el SSL funcione correctamente en todo el dominio:
+    # Header always set Strict-Transport-Security "max-age=31536000"
+
+    # El shell y los ficheros del Service Worker no se cachean para que la PWA
+    # detecte las actualizaciones al momento.
+    <FilesMatch "^index\.html$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+    <FilesMatch "^(ngsw\.json|ngsw-worker\.js|manifest\.webmanifest)$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+</IfModule>

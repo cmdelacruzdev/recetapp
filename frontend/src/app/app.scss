@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.ios-install-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.ios-install-sheet {
+  max-width: 400px;
+  margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: 22px !important;
+}

@@ -1,0 +1,56 @@
+<main class="auth-page">
+    <form (ngSubmit)="handleRegister()" class="auth-card" novalidate>
+        <img src="recetapp_logo_transparente.png" alt="RecetAPP" class="auth-logo" />
+        <h1 class="auth-title">Crear cuenta</h1>
+        <p class="auth-subtitle">Empieza a organizar las comidas de tu casa.</p>
+        @if (errorMessage) {
+        <div class="alert alert-danger py-2">{{ errorMessage }}</div>
+        }
+
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Tu nombre</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" id="nombre" placeholder="Tu nombre" [(ngModel)]="nombre"
+                    name="nombre" autocomplete="name" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="nombreCasa" class="form-label">Nombre de tu casa</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-house-door"></i></span>
+                <input type="text" class="form-control" id="nombreCasa" placeholder="Familia, piso..."
+                    [(ngModel)]="nombreCasa" name="nombreCasa" maxlength="25" autocomplete="organization" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="usuario" class="form-label">Correo electrónico</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" id="usuario" placeholder="correo@ejemplo.com"
+                    [(ngModel)]="usuario" name="usuario" autocomplete="email" required>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label for="password" class="form-label">Contraseña</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="password"
+                    placeholder="Mínimo 6 caracteres" [(ngModel)]="password" name="password"
+                    autocomplete="new-password" minlength="6" required>
+                <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                    <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+                </button>
+            </div>
+        </div>
+
+        <button class="w-100 btn btn-lg btn-primary mb-3" type="submit" [disabled]="loading">
+            @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Registrarse
+        </button>
+        <a routerLink="/login" class="w-100 btn btn-outline-secondary btn-sm">Ya tengo cuenta</a>
+    </form>
+</main>

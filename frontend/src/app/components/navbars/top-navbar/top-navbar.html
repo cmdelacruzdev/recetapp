@@ -1,0 +1,30 @@
+<nav class="navbar app-topbar">
+    <div class="container-fluid app-nav-inner">
+        <span class="navbar-brand app-brand fw-bold">
+            <img src="recetapp_logo_transparente.png" alt="RecetAPP" class="nav-logo" />
+            <span class="nav-brand-text">RecetAPP</span>
+        </span>
+        <div class="d-flex align-items-center gap-2">
+            @if (pwaInstallService.canInstall()) {
+            <button class="btn btn-outline-light btn-icon nav-install-btn" type="button"
+                (click)="pwaInstallService.installPwa()" title="Instalar APP" aria-label="Instalar aplicación">
+                <i class="bi bi-cloud-download"></i>
+            </button>
+            }
+            <span class="house-chip d-none d-sm-inline-flex" [title]="user.nombre_casa">
+                <i class="bi bi-house-door"></i>
+                <span class="text-truncate">{{ user.nombre_casa }}</span>
+            </span>
+            <button class="btn p-0 border-0 rounded-circle nav-avatar-btn" type="button"
+                (click)="openProfile.emit()" aria-label="Abrir mi perfil" title="Mi perfil">
+                @if (user.foto) {
+                <img [src]="user.foto | imgSrc" class="rounded-circle nav-avatar" alt="Avatar de usuario">
+                } @else {
+                <span class="rounded-circle nav-avatar avatar-fallback">
+                    {{ (user.nombre || 'U')[0].toUpperCase() }}
+                </span>
+                }
+            </button>
+        </div>
+    </div>
+</nav>
