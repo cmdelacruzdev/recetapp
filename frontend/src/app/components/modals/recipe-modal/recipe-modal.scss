@@ -16,3 +16,31 @@
   max-height: 200px;
   overflow-y: auto;
 }
+
+
+.ingredient-edit-row {
+  padding: 0.5rem;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.ingredient-remove-btn {
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ingredient-qty-input {
+  width: 110px;
+  flex: 0 0 110px;
+}
+
+.ingredient-unit-select {
+  width: 95px;
+  flex: 0 0 95px;
+}

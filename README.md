@@ -263,6 +263,19 @@ Reglas importantes: no crear bases `_test`, no usar `migrate:fresh`/`db:wipe` so
 
 ---
 
+## Cantidades e ingredientes
+
+- Las cantidades de los ingredientes se guardan con **valor numérico decimal + unidad internacional**:
+  - masa: `mg`, `g`, `kg`
+  - volumen: `ml`, `cl`, `dl`, `l`
+  - conteo: `ud`
+- Las fracciones se guardan como decimales (`½` → `0,5`) y los rangos (`2 ó 3`) como valor medio (`2,5`).
+- `al gusto` (sal, especias, aceite sin medida, una pizca, un chorreón) es un estado cualitativo sin valor ni unidad.
+- El editor de recetas usa campo numérico + selector de unidad + casilla 「Al gusto」 y el servidor rechaza unidades o cantidades no válidas.
+- Al añadir recetas a la lista de la compra se suman masas (`1 kg + 500 g → 1,5 kg`), volúmenes (`1 l + 200 ml → 1,2 l`) y conteos (`2 ud + 1 ud → 3 ud`). Las unidades incompatibles se muestran como suma textual (`1 ud + 200 g`) y `al gusto` se conserva una sola vez.
+
+---
+
 ## Almacenamiento de imágenes
 
 - Las fotos de perfil y las imágenes de recetas viven en **`storage/app/private/images/`** (disco `images` de Laravel), fuera de `public/`.

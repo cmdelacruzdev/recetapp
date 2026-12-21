@@ -30,6 +30,7 @@ export class RecipeModal implements AfterViewInit, OnDestroy {
   activeIngredientIndex = -1;
   imagePreview: string | null = null;
   uploadedUrl: string | null = null;
+  readonly quantityUnits = ['mg', 'g', 'kg', 'ml', 'cl', 'dl', 'l', 'ud'];
 
   private bsModal: any;
 
@@ -55,6 +56,7 @@ export class RecipeModal implements AfterViewInit, OnDestroy {
 
   open(recipe: any, viewMode: boolean) {
     this.editingRecipe = JSON.parse(JSON.stringify(recipe));
+    this.editingRecipe.ingredientes = (this.editingRecipe.ingredientes || []).map((ing: any) => this.prepareIngredient(ing));
     this.isViewMode = viewMode;
     this.imagePreview = null;
     this.uploadedUrl = null;
@@ -74,8 +76,28 @@ export class RecipeModal implements AfterViewInit, OnDestroy {
     this.bsModal?.show();
   }
 
+  private prepareIngredient(ing: any): any {
+    const rawValue = ing?.quantity_value;
+    const hasValue = rawValue !== null && rawValue !== undefined && rawValue !== '';
+    return {
+      ingredient_id: ing?.ingredient_id ?? ing?.id ?? '',
+      nombre: String(ing?.nombre ?? ''),
+      quantity: String(ing?.quantity ?? ''),
+      quantity_value: hasValue && Number.isFinite(Number(rawValue)) ? Number(rawValue) : null,
+      quantity_unit: ing?.quantity_unit ? String(ing.quantity_unit) : '',
+      quantity_to_taste: !!ing?.quantity_to_taste,
+    };
+  }
+
   addIngredientRow() {
-    this.editingRecipe.ingredientes.push({ nombre: '', quantity: '', ingredient_id: '' });
+    this.editingRecipe.ingredientes.push({
+      nombre: '',
+      quantity: '',
+      quantity_value: null,
+      quantity_unit: '',
+      quantity_to_taste: false,
+      ingredient_id: '',
+    });
   }
 
   removeIngredientRow(index: number) {
@@ -141,6 +163,38 @@ export class RecipeModal implements AfterViewInit, OnDestroy {
   }
 
   onSave() {
+    const rows = (this.editingRecipe.ingredientes || []).filter((ing: any) => {
+      return (
+        String(ing.nombre ?? '').trim() !== '' ||
+        ing.quantity_value !== null ||
+        ing.quantity_unit
+      );
+    });
+
+    for (const ing of rows) {
+      if (!String(ing.nombre ?? '').trim()) {
+        this.toast.error('Cada ingrediente necesita un nombre.');
+        return;
+      }
+      if (!ing.quantity_to_taste) {
+        const value = Number(ing.quantity_value);
+        if (
+          ing.quantity_value === null ||
+          ing.quantity_value === '' ||
+          !Number.isFinite(value) ||
+          value <= 0
+        ) {
+          this.toast.error('Indica una cantidad numérica mayor que cero o marca «Al gusto».');
+          return;
+        }
+        if (!ing.quantity_unit || !this.quantityUnits.includes(ing.quantity_unit)) {
+          this.toast.error('Selecciona una unidad válida: mg, g, kg, ml, cl, dl, l o ud.');
+          return;
+        }
+      }
+    }
+
+    this.editingRecipe.ingredientes = rows;
     this.editingRecipe.imagen = this.uploadedUrl || this.editingRecipe.imagen;
     this.save.emit({ recipe: this.editingRecipe });
   }

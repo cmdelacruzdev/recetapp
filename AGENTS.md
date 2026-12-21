@@ -27,6 +27,13 @@
 - `./scripts/dev.sh` — Laravel en 8000 + `ng serve` en 4200 con proxy `/api` y `/storage`.
 - `./scripts/package.sh <entorno> [--skip-build]` — compila por defecto y genera `deploy/<entorno>/`, `deploy/recetapp-<entorno>.zip` (completo) y `deploy/recetapp-<entorno>-public.zip` (solo `public/`). Incluye `vendor/` copiado del proyecto y `database/tips.json`; excluye `.env`, `.spa-manifest`, `frontend/`, `tests/`, `docs/`, `scripts/`, `node_modules/`, `.git/`, `database/factories/`, `resources/css|js` y datos locales de `storage/`.
 
+## Cantidades e ingredientes
+
+- Las cantidades se almacenan en `recipe_ingredient.quantity_value` (decimal), `quantity_unit` (`mg`, `g`, `kg`, `ml`, `cl`, `dl`, `l`, `ud`) y `quantity_to_taste`; `quantity` mantiene el texto canónico (`0,5 kg`, `al gusto`).
+- `al gusto` no lleva valor ni unidad. No usar unidades no internacionales ni texto libre en cantidades numéricas.
+- Toda validación, formateo y suma de cantidades pasa por `App\Services\QuantityService`; no duplicar lógica de unidades en controladores o frontend.
+- La lista de la compra suma solo magnitudes compatibles; `ud` no se convierte a masa/volumen y `al gusto` no se suma como número.
+
 ## Rutas y entorno
 
 - `/api/*` → `routes/api.php`.

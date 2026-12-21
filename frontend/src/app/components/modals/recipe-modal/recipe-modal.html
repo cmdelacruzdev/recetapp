@@ -67,24 +67,49 @@
                                 [(ngModel)]="editingRecipe.pasos"></textarea>
                         </div>
                     </div>
-                    <h6 class="form-label fw-semibold d-block">Ingredientes</h6>
+                    <h6 class="form-label fw-semibold d-block mb-1">Ingredientes</h6>
+                    <p class="small text-muted mb-2">
+                        Cantidad numérica con unidad internacional (mg, g, kg, ml, cl, dl, l, ud).
+                        Si no hay cantidad exacta, marca «Al gusto».
+                    </p>
                     <div id="recipeIngredientsList">
                         @for (ing of editingRecipe.ingredientes; track $index) {
-                        <div class="mb-2">
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-white"><i class="bi bi-egg"></i></span>
-                                <input type="text" class="form-control" placeholder="Nombre del ingrediente"
+                        <div class="ingredient-edit-row mb-2">
+                            <div class="d-flex gap-1 mb-1">
+                                <input type="text" class="form-control form-control-sm" placeholder="Nombre del ingrediente"
                                     [id]="'ingName_' + $index" [name]="'ingName_' + $index"
                                     aria-label="Nombre del ingrediente"
                                     [(ngModel)]="ing.nombre"
                                     (ngModelChange)="searchIngredient($index, $event)"
                                     (focus)="showIngDropdown = $index" autocomplete="off" required>
-                                <input type="text" class="form-control" placeholder="Cantidad"
+                                <button type="button" class="btn btn-outline-danger btn-sm ingredient-remove-btn"
+                                    (click)="removeIngredientRow($index)" aria-label="Quitar ingrediente">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <input type="number" class="form-control form-control-sm ingredient-qty-input"
+                                    placeholder="Cantidad" step="any" min="0" inputmode="decimal"
                                     [id]="'ingQty_' + $index" [name]="'ingQty_' + $index"
-                                    aria-label="Cantidad" autocomplete="off"
-                                    [(ngModel)]="ing.quantity" required>
-                                <button type="button" class="btn btn-outline-danger"
-                                    (click)="removeIngredientRow($index)"><i class="bi bi-x"></i></button>
+                                    aria-label="Cantidad numérica" autocomplete="off"
+                                    [(ngModel)]="ing.quantity_value"
+                                    [disabled]="ing.quantity_to_taste" required>
+                                <select class="form-select form-select-sm ingredient-unit-select"
+                                    [id]="'ingUnit_' + $index" [name]="'ingUnit_' + $index"
+                                    aria-label="Unidad de medida" [(ngModel)]="ing.quantity_unit"
+                                    [disabled]="ing.quantity_to_taste" required>
+                                    <option value="" disabled>Unidad</option>
+                                    @for (unit of quantityUnits; track unit) {
+                                    <option [value]="unit">{{ unit }}</option>
+                                    }
+                                </select>
+                                <label class="form-check-label small d-inline-flex align-items-center gap-1 mb-0"
+                                    [for]="'ingToTaste_' + $index">
+                                    <input class="form-check-input mt-0" type="checkbox"
+                                        [id]="'ingToTaste_' + $index" [name]="'ingToTaste_' + $index"
+                                        [(ngModel)]="ing.quantity_to_taste">
+                                    Al gusto
+                                </label>
                             </div>
                             @if (showIngDropdown === $index && recipeIngResults.length > 0 && ing.nombre.trim()) {
                             <div class="list-group list-group-flush shadow-sm mt-1 suggestion-dropdown">

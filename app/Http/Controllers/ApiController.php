@@ -8,11 +8,15 @@ use App\Models\{User, House, Ingredient, Recipe, Planning, ShoppingItem};
 use Illuminate\Support\Facades\{Hash, Mail, Storage, DB};
 use App\Mail\InvitationMail;
 use App\Models\ActivationToken;
+use App\Services\QuantityService;
 use App\Traits\IsSuperAdmin;
+use InvalidArgumentException;
 
 class ApiController extends Controller
 {
     use IsSuperAdmin;
+
+    public function __construct(private readonly QuantityService $quantities) {}
 
     private function getCasaId(Request $request)
     {
@@ -52,13 +56,7 @@ class ApiController extends Controller
                 'nombre' => $r->nombre,
                 'pasos' => $r->pasos,
                 'imagen' => $r->imagen ? $this->resolveUrl($r->imagen) : '',
-                'ingredientes' => $r->ingredients->map(function ($i) {
-                    return [
-                        'ingredient_id' => $i->id,
-                        'nombre' => $i->name,
-                        'quantity' => $i->pivot->quantity
-                    ];
-                })->toArray()
+                'ingredientes' => $r->ingredients->map(fn ($i) => $this->serializeIngredient($i))->toArray()
             ];
         });
 
@@ -87,13 +85,7 @@ class ApiController extends Controller
                 'nombre' => $r->nombre,
                 'pasos' => $r->pasos,
                 'imagen' => $r->imagen ? $this->resolveUrl($r->imagen) : '',
-                'ingredientes' => $r->ingredients->map(function ($i) {
-                    return [
-                        'ingredient_id' => $i->id,
-                        'nombre' => $i->name,
-                        'quantity' => $i->pivot->quantity
-                    ];
-                })->toArray(),
+                'ingredientes' => $r->ingredients->map(fn ($i) => $this->serializeIngredient($i))->toArray(),
                 'isPredefined' => true
             ];
         });
@@ -103,13 +95,7 @@ class ApiController extends Controller
                 'nombre' => $r->nombre,
                 'pasos' => $r->pasos,
                 'imagen' => $r->imagen ? $this->resolveUrl($r->imagen) : '',
-                'ingredientes' => $r->ingredients->map(function ($i) {
-                    return [
-                        'ingredient_id' => $i->id,
-                        'nombre' => $i->name,
-                        'quantity' => $i->pivot->quantity
-                    ];
-                })->toArray(),
+                'ingredientes' => $r->ingredients->map(fn ($i) => $this->serializeIngredient($i))->toArray(),
                 'isPredefined' => false
             ];
         });
@@ -128,6 +114,27 @@ class ApiController extends Controller
                 ? 'Se eliminaron plannings antiguos de más de 1 mes.'
                 : null
         ]);
+    }
+
+    private function serializeIngredient($ingredient): array
+    {
+        $pivot = $ingredient->pivot;
+
+        return [
+            'ingredient_id' => $ingredient->id,
+            'nombre' => $ingredient->name,
+            'quantity' => $this->quantities->formatStored(
+                $pivot->quantity_value ?? null,
+                $pivot->quantity_unit ?? null,
+                $pivot->quantity_to_taste ?? false,
+                $pivot->quantity ?? ''
+            ),
+            'quantity_value' => isset($pivot->quantity_value) && $pivot->quantity_value !== null
+                ? (float) $pivot->quantity_value
+                : null,
+            'quantity_unit' => $pivot->quantity_unit ?? null,
+            'quantity_to_taste' => (bool) ($pivot->quantity_to_taste ?? false),
+        ];
     }
 
     private function cleanOldPlannings(string $casaId): int
@@ -482,6 +489,38 @@ class ApiController extends Controller
             }
         }
 
+        $prepared = [];
+        if (is_array($request->ingredientes)) {
+            foreach ($request->ingredientes as $ing) {
+                $ingName = mb_strtolower(trim((string) ($ing['nombre'] ?? '')));
+                if ($ingName === '') {
+                    continue;
+                }
+
+                try {
+                    if (
+                        array_key_exists('quantity_to_taste', $ing)
+                        || array_key_exists('quantity_value', $ing)
+                        || array_key_exists('quantity_unit', $ing)
+                    ) {
+                        $toTaste = filter_var($ing['quantity_to_taste'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                        $unit = $ing['quantity_unit'] ?? null;
+                        $normalized = $this->quantities->normalizeStructured(
+                            $ing['quantity_value'] ?? null,
+                            $unit !== null && $unit !== '' ? (string) $unit : null,
+                            $toTaste
+                        );
+                    } else {
+                        $normalized = $this->quantities->normalizeRecipeQuantity((string) ($ing['quantity'] ?? ''));
+                    }
+                } catch (InvalidArgumentException $e) {
+                    return response()->json(['error' => $e->getMessage()], 422);
+                }
+
+                $prepared[] = ['name' => $ingName, 'normalized' => $normalized];
+            }
+        }
+
         $imagen = $request->imagen ?? '';
         if (empty($imagen)) {
             $imagen = $this->generatePlaceholderImage($request->nombre ?? 'Sin nombre', $casaId);
@@ -493,18 +532,18 @@ class ApiController extends Controller
         );
 
         $syncData = [];
-        if (is_array($request->ingredientes)) {
-            foreach ($request->ingredientes as $ing) {
-                $ingName = strtolower(trim($ing['nombre'] ?? ''));
-                if (!$ingName)
-                    continue;
-
-                $ingredient = Ingredient::firstOrCreate(
-                    ['name' => $ingName, 'casa_id' => $casaId],
-                    ['id' => uniqid()]
-                );
-                $syncData[$ingredient->id] = ['quantity' => $ing['quantity'] ?? ''];
-            }
+        foreach ($prepared as $item) {
+            $ingredient = Ingredient::firstOrCreate(
+                ['name' => $item['name'], 'casa_id' => $casaId],
+                ['id' => uniqid()]
+            );
+            $n = $item['normalized'];
+            $syncData[$ingredient->id] = [
+                'quantity' => $n['quantity'],
+                'quantity_value' => $n['quantity_value'],
+                'quantity_unit' => $n['quantity_unit'],
+                'quantity_to_taste' => $n['quantity_to_taste'],
+            ];
         }
         $recipe->ingredients()->sync($syncData);
 
@@ -695,7 +734,12 @@ class ApiController extends Controller
             $checkedItems = $currentItems->where('checked', true);
 
             $newIngredients = $recipe->ingredients->map(function ($ing) {
-                $quantity = trim((string) $ing->pivot->quantity);
+                $quantity = trim($this->quantities->formatStored(
+                    $ing->pivot->quantity_value ?? null,
+                    $ing->pivot->quantity_unit ?? null,
+                    $ing->pivot->quantity_to_taste ?? false,
+                    $ing->pivot->quantity ?? ''
+                ));
 
                 return $quantity !== '' ? $ing->name . ' (' . $quantity . ')' : $ing->name;
             })->toArray();
@@ -738,7 +782,8 @@ class ApiController extends Controller
             $parsed = $this->parseShoppingText($text);
             $key = $this->normalizeIngredientName($parsed['name']);
             if (!isset($items[$key])) {
-                $items[$key] = ['text' => $text, 'parsed' => $parsed];
+                $parsed['text'] = $text;
+                $items[$key] = $parsed;
             }
         }
 
@@ -747,48 +792,101 @@ class ApiController extends Controller
             $key = $this->normalizeIngredientName($parsed['name']);
 
             if (isset($items[$key])) {
-                $existingParsed = $items[$key]['parsed'];
-                $mergedText = $this->combineQuantities($existingParsed, $parsed);
-                $items[$key]['text'] = $mergedText;
-                $items[$key]['parsed'] = $this->parseShoppingText($mergedText);
+                $items[$key] = $this->combineShoppingIngredients($items[$key], $parsed);
             } else {
-                $items[$key] = ['text' => $text, 'parsed' => $parsed];
+                $parsed['text'] = $this->shoppingText($parsed);
+                $items[$key] = $parsed;
             }
         }
 
-        return array_values(array_map(fn($item) => $item['text'], $items));
+        return array_values(array_map(fn ($item) => $item['text'], $items));
+    }
+
+    private function shoppingText(array $item): string
+    {
+        if ($item['parsed'] !== null) {
+            $qty = $this->quantities->format($item['parsed']);
+            return $qty !== '' ? $item['name'] . ' (' . $qty . ')' : $item['name'];
+        }
+
+        $raw = trim((string) ($item['raw_quantity'] ?? ''));
+        return $raw !== '' ? $item['name'] . ' (' . $raw . ')' : $item['name'];
+    }
+
+    private function combineShoppingIngredients(array $existing, array $new): array
+    {
+        $name = $existing['name'];
+
+        if ($existing['parsed'] !== null && $new['parsed'] !== null) {
+            $combined = $this->quantities->combine($existing['parsed'], $new['parsed']);
+            $qty = $this->quantities->format($combined);
+
+            return [
+                'name' => $name,
+                'quantity' => $qty,
+                'raw_quantity' => $qty,
+                'parsed' => $combined,
+                'text' => $qty !== '' ? $name . ' (' . $qty . ')' : $name,
+            ];
+        }
+
+        $q1 = $existing['parsed'] !== null
+            ? $this->quantities->format($existing['parsed'])
+            : trim((string) ($existing['raw_quantity'] ?? $existing['quantity'] ?? ''));
+        $q2 = $new['parsed'] !== null
+            ? $this->quantities->format($new['parsed'])
+            : trim((string) ($new['raw_quantity'] ?? $new['quantity'] ?? ''));
+        $parts = array_values(array_filter([$q1, $q2], fn ($part) => $part !== ''));
+        $qty = implode(' + ', $parts);
+
+        return [
+            'name' => $name,
+            'quantity' => $qty,
+            'raw_quantity' => $qty,
+            'parsed' => null,
+            'text' => $qty !== '' ? $name . ' (' . $qty . ')' : $name,
+        ];
     }
 
     private function parseShoppingText(string $text): array
     {
         $text = trim($text);
         $name = $text;
-        $quantity = '';
-        $unit = '';
+        $rawQuantity = null;
 
-        if (preg_match('/^(.+?)\s*\((.+)\)$/', $text, $m)) {
+        if (preg_match('/^(.+?)\s*\(([^()]*)\)$/u', $text, $m)) {
             $name = trim($m[1]);
-            $quantity = trim($m[2]);
-        } elseif (preg_match('/^(\d+(?:\.\d+)?)\s+(.+)$/', $text, $m)) {
-            $quantity = $m[1];
+            $rawQuantity = trim($m[2]);
+        } elseif (preg_match('/^(\d+(?:[.,]\d+)?)\s+(.+)$/u', $text, $m)) {
+            $rawQuantity = trim($m[1]);
             $name = trim($m[2]);
-        } elseif (preg_match('/^(un|una|unas|uno)\s+(.+)$/i', $text, $m)) {
-            $quantity = '1';
+        } elseif (preg_match('/^(un|una|unas|uno)\s+(.+)$/iu', $text, $m)) {
+            $rawQuantity = '1';
             $name = trim($m[2]);
         }
 
-        $quantity = $this->normalizeQuantity($quantity);
+        $parsed = null;
+        $display = '';
+        if ($rawQuantity !== null) {
+            if ($rawQuantity === '') {
+                $parsed = ['terms' => [], 'to_taste' => false];
+            } else {
+                try {
+                    $parsed = $this->quantities->parse($rawQuantity);
+                    $display = $this->quantities->format($parsed);
+                } catch (InvalidArgumentException) {
+                    $parsed = null;
+                    $display = $rawQuantity;
+                }
+            }
+        }
 
-        return ['name' => $name, 'quantity' => $quantity];
-    }
-
-    private function normalizeQuantity(string $qty): string
-    {
-        $qty = mb_strtolower(trim($qty));
-        $map = ['un' => '1', 'una' => '1', 'unas' => '1', 'uno' => '1'];
-        if (isset($map[$qty]))
-            return $map[$qty];
-        return $qty;
+        return [
+            'name' => $name,
+            'quantity' => $display,
+            'raw_quantity' => $rawQuantity,
+            'parsed' => $parsed,
+        ];
     }
 
     private function normalizeIngredientName(string $name): string
@@ -798,29 +896,6 @@ class ApiController extends Controller
         $name = preg_replace('/s$/', '', $name);
         $name = preg_replace('/es$/', '', $name);
         $name = preg_replace('/\s+/', ' ', $name);
-        return $name;
-    }
-
-    private function combineQuantities(array $existing, array $new): string
-    {
-        $name = $existing['name'];
-        $qty1 = $existing['quantity'];
-        $qty2 = $new['quantity'];
-
-        if (is_numeric($qty1) && is_numeric($qty2)) {
-            $sum = (float) $qty1 + (float) $qty2;
-            $sumStr = $sum == (int) $sum ? (string) (int) $sum : (string) $sum;
-            return $name . ' (' . $sumStr . ')';
-        }
-
-        if ($qty1 && $qty2) {
-            return $name . ' (' . $qty1 . ' + ' . $qty2 . ')';
-        }
-
-        if ($qty2) {
-            return $name . ' (' . $qty2 . ')';
-        }
-
         return $name;
     }
 
